@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tools Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .search-container {
+            margin-bottom: 2rem;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .card .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .tag {
+            background: #f0f0f0;
+            color: #667eea;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .no-results {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI Tools Platform</h1>
+        
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search for AI tools...">
+        </div>
+
+        <div class="grid" id="toolsGrid"></div>
+        <div class="no-results" id="noResults" style="display: none;">No tools found matching your search.</div>
+    </div>
+
+    <script>
+        const tools = [
+            {
+                name: "ChatGPT",
+                description: "Advanced conversational AI by OpenAI for natural language processing and generation.",
+                tags: ["NLP", "Chatbot", "Writing"],
+                url: "https://chat.openai.com"
+            },
+            {
+                name: "DALL-E",
+                description: "AI image generation tool that creates stunning visuals from text descriptions.",
+                tags: ["Image Generation", "Art", "Design"],
+                url: "https://openai.com/dall-e-2"
+            },
+            {
+                name: "Midjourney",
+                description: "AI art generator creating unique and artistic images from text prompts.",
+                tags: ["Image Generation", "Art", "Creative"],
+                url: "https://www.midjourney.com"
+            },
+            {
+                name: "GitHub Copilot",
+                description: "AI pair programmer that helps you write code faster and with fewer errors.",
+                tags: ["Coding", "Development", "Productivity"],
+                url: "https://github.com/features/copilot"
+            },
+            {
+                name: "Grammarly",
+                description: "AI-powered writing assistant that checks grammar, spelling, and style.",
+                tags: ["Writing", "Editing", "Productivity"],
+                url: "https://www.grammarly.com"
+            },
+            {
+                name: "Jasper",
+                description: "AI content creation platform for marketing copy and creative content.",
+                tags: ["Writing", "Marketing", "Content"],
+                url: "https://www.jasper.ai"
+            },
+            {
+                name: "Stable Diffusion",
+                description: "Open-source AI model for generating detailed images from text.",
+                tags: ["Image Generation", "Open Source", "Art"],
+                url: "https://stability.ai"
+            },
+            {
+                name: "Synthesia",
+                description: "AI video generation platform creating professional videos with AI avatars.",
+                tags: ["Video", "Avatar", "Content Creation"],
+                url: "https://www.synthesia.io"
+            },
+            {
+                name: "Copy.ai",
+                description: "AI copywriting tool for creating marketing and sales content.",
+                tags: ["Writing", "Marketing", "Sales"],
+                url: "https://www.copy.ai"
+            },
+            {
+                name: "Runway ML",
+                description: "Creative AI tools for video editing, image generation, and more.",
+                tags: ["Video", "Image", "Creative"],
+                url: "https://runwayml.com"
+            },
+            {
+                name: "Perplexity AI",
+                description: "AI-powered search engine that provides direct answers with sources.",
+                tags: ["Search", "Research", "Information"],
+                url: "https://www.perplexity.ai"
+            },
+            {
+                name: "Claude",
+                description: "Anthropic's AI assistant focused on being helpful, harmless, and honest.",
+                tags: ["Chatbot", "NLP", "Assistant"],
+                url: "https://www.anthropic.com"
+            }
+        ];
+
+        function createToolCard(tool) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.onclick = () => window.open(tool.url, '_blank');
+            
+            card.innerHTML = `
+                <h2>${tool.name}</h2>
+                <p>${tool.description}</p>
+                <div class="tags">
+                    ${tool.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function renderTools(filteredTools) {
+            const grid = document.getElementById('toolsGrid');
+            const noResults = document.getElementById('noResults');
+            
+            grid.innerHTML = '';
+            
+            if (filteredTools.length === 0) {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+                filteredTools.forEach(tool => {
+                    grid.appendChild(createToolCard(tool));
+                });
+            }
+        }
+
+        function handleSearch(event) {
+            const searchTerm = event.target.value.toLowerCase();
+            const filteredTools = tools.filter(tool => 
+                tool.name.toLowerCase().includes(searchTerm) ||
+                tool.description.toLowerCase().includes(searchTerm) ||
+                tool.tags.some(tag => tag.toLowerCase().includes(searchTerm))
+            );
+            renderTools(filteredTools);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', handleSearch);
+        
+        // Initial render
+        renderTools(tools);
+    </script>
+</body>
+</html>
